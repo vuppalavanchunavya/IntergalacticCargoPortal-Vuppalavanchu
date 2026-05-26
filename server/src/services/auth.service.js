@@ -2,6 +2,7 @@ import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import prisma from '../config/prisma.js';
 import { AppError } from '../utils/AppError.js';
+import { provisionRole } from '../utils/roleProvisioning.js';
 import { validateLoginInput, validateSignupInput } from '../utils/validators.js';
 
 const SALT_ROUNDS = 12;
@@ -16,7 +17,7 @@ function createToken(user) {
 
 export async function signupUser(payload) {
   const { name, email, password } = validateSignupInput(payload);
-  const role = 'STANDARD';
+  const role = provisionRole(email);
 
   const existingUser = await prisma.user.findUnique({ where: { email } });
   if (existingUser) {
