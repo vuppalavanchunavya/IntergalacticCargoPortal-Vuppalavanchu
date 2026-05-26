@@ -7,6 +7,7 @@ export default function FileUpload({ onUploaded }) {
   const [file, setFile] = useState(null);
   const [error, setError] = useState('');
   const [loading, setLoading] = useState(false);
+  const [result, setResult] = useState(null);
 
   function validateSelectedFile(selected) {
     if (!selected) return 'Manifest file is required.';
@@ -21,6 +22,7 @@ export default function FileUpload({ onUploaded }) {
   async function handleSubmit(e) {
     e.preventDefault();
     setError('');
+    setResult(null);
 
     const validationMessage = validateSelectedFile(file);
     if (validationMessage) {
@@ -38,9 +40,11 @@ export default function FileUpload({ onUploaded }) {
       });
 
       const { inserted, skipped } = response.data ?? {};
+      const details = response.data?.details ?? [];
       toast.success(
         `Upload complete. Inserted ${inserted ?? 0}, skipped ${skipped ?? 0}.`
       );
+      setResult({ inserted: inserted ?? 0, skipped: skipped ?? 0, details });
       onUploaded?.();
       setFile(null);
     } catch (err) {
@@ -84,6 +88,28 @@ export default function FileUpload({ onUploaded }) {
 
         {error ? (
           <p className="mt-2 text-sm text-red-600 dark:text-red-400">{error}</p>
+        ) : null}
+
+        {result ? (
+          <div className="mt-4 rounded border border-gray-200 bg-gray-50 p-3 text-left dark:border-gray-800 dark:bg-gray-900">
+            <p className="text-sm font-semibold text-gray-900 dark:text-gray-100">
+              Upload Summary
+            </p>
+            <div className="mt-1 text-sm text-gray-700 dark:text-gray-200">
+              <div>Inserted: {result.inserted}</div>
+              <div>Skipped: {result.skipped}</div>
+            </div>
+            {Array.isArray(result.details) && result.details.length > 0 ? (
+              <ul className="mt-2 max-h-36 overflow-auto text-xs text-gray-700 dark:text-gray-200">
+                {result.details.slice(0, 50).map((d, idx) => (
+                  <li key={`${d?.cargoCode ?? 'unknown'}-${idx}`} className="py-0.5">
+                    {d?.cargoCode ? `${d.cargoCode} ` : ''}
+                    {d?.reason ?? 'skipped'}
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+          </div>
         ) : null}
       </form>
     </div>
