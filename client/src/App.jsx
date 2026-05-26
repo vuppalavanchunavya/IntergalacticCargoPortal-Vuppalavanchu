@@ -159,3 +159,5 @@ function IntergalacticCargoPortalApp() {
 }
 
 export default IntergalacticCargoPortalApp
+
+export { App }

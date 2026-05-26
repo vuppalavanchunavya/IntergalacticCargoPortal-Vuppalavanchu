@@ -14,6 +14,7 @@ export default function DashboardPage() {
   const [error, setError] = useState('');
 
   async function fetchCargo() {
+    await Promise.resolve();
     setError('');
     setLoading(true);
     try {
@@ -27,7 +28,10 @@ export default function DashboardPage() {
   }
 
   useEffect(() => {
-    fetchCargo();
+    const run = async () => {
+      await fetchCargo();
+    };
+    run();
   }, []);
 
   const isAdmin = role === 'ADMIN';
