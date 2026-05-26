@@ -35,16 +35,16 @@ export default function FileUpload({ onUploaded }) {
 
     setLoading(true);
     try {
-      const response = await api.post('/upload', formData, {
+      const response = await api.post('/api/upload', formData, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
 
       const { inserted, skipped } = response.data ?? {};
-      const details = response.data?.details ?? [];
+      const reasons = response.data?.reasons ?? response.data?.details ?? [];
       toast.success(
         `Upload complete. Inserted ${inserted ?? 0}, skipped ${skipped ?? 0}.`
       );
-      setResult({ inserted: inserted ?? 0, skipped: skipped ?? 0, details });
+      setResult({ inserted: inserted ?? 0, skipped: skipped ?? 0, reasons });
       onUploaded?.();
       setFile(null);
     } catch (err) {
@@ -76,7 +76,7 @@ export default function FileUpload({ onUploaded }) {
             type="submit"
             disabled={loading}
           >
-            {loading ? <LoadingSpinner label="Uploading" /> : 'Upload'}
+            {loading ? <LoadingSpinner label="Uploading" /> : 'File Upload'}
           </button>
         </div>
 
@@ -99,9 +99,9 @@ export default function FileUpload({ onUploaded }) {
               <div>Inserted: {result.inserted}</div>
               <div>Skipped: {result.skipped}</div>
             </div>
-            {Array.isArray(result.details) && result.details.length > 0 ? (
+            {Array.isArray(result.reasons) && result.reasons.length > 0 ? (
               <ul className="mt-2 max-h-36 overflow-auto text-xs text-gray-700 dark:text-gray-200">
-                {result.details.slice(0, 50).map((d, idx) => (
+                {result.reasons.slice(0, 50).map((d, idx) => (
                   <li key={`${d?.cargoCode ?? 'unknown'}-${idx}`} className="py-0.5">
                     {d?.cargoCode ? `${d.cargoCode} ` : ''}
                     {d?.reason ?? 'skipped'}

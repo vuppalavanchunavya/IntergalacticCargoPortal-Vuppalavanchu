@@ -1,7 +1,13 @@
 import validator from 'validator';
 import { AppError } from './AppError.js';
 
-export function validateSignupInput({ name, email, password }) {
+export function validateSignupInput(payload) {
+  if (payload?.role !== undefined) {
+    throw new AppError('Role cannot be selected during signup.', 400);
+  }
+
+  const { name, email, password } = payload ?? {};
+
   if (!name || !String(name).trim()) {
     throw new AppError('Name is required.', 400);
   }
@@ -40,8 +46,14 @@ export function validateLoginInput({ email, password }) {
     throw new AppError('Password is required.', 400);
   }
 
+  const normalizedEmail = email.trim().toLowerCase();
+
+  if (!validator.isEmail(normalizedEmail)) {
+    throw new AppError('Invalid email format.', 400);
+  }
+
   return {
-    email: email.trim().toLowerCase(),
+    email: normalizedEmail,
     password: String(password),
   };
 }

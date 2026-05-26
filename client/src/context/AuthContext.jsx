@@ -1,5 +1,6 @@
 /* eslint-disable react-refresh/only-export-components */
-import { createContext, useContext, useMemo, useState } from 'react';
+import { createContext, useContext, useEffect, useMemo, useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 
 const AuthContext = createContext(null);
 
@@ -9,6 +10,24 @@ export function AuthProvider({ children }) {
     const raw = window.localStorage.getItem('user');
     return raw ? JSON.parse(raw) : null;
   });
+
+  const navigate = useNavigate();
+
+  function clearAuth() {
+    window.localStorage.removeItem('token');
+    window.localStorage.removeItem('user');
+    setToken(null);
+    setUser(null);
+  }
+
+  useEffect(() => {
+    function handleForceLogout() {
+      clearAuth();
+      navigate('/login', { replace: true });
+    }
+    window.addEventListener('auth:logout', handleForceLogout);
+    return () => window.removeEventListener('auth:logout', handleForceLogout);
+  }, [navigate]);
 
   const value = useMemo(() => {
     return {
@@ -21,13 +40,7 @@ export function AuthProvider({ children }) {
         setToken(authPayload.token);
         setUser(authPayload.user);
       },
-      logout: () => {
-        window.localStorage.removeItem('token');
-        window.localStorage.removeItem('user');
-        setToken(null);
-        setUser(null);
-        window.location.href = '/login';
-      },
+      logout: clearAuth,
     };
   }, [token, user]);
 
@@ -39,4 +52,3 @@ export function useAuth() {
   if (!ctx) throw new Error('useAuth must be used within an AuthProvider');
   return ctx;
 }
-

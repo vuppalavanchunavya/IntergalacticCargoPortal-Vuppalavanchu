@@ -23,7 +23,7 @@ api.interceptors.response.use(
       toast.error('Your session has expired. Please log in again.');
       window.localStorage.removeItem('token');
       window.localStorage.removeItem('user');
-      window.location.href = '/login';
+      window.dispatchEvent(new Event('auth:logout'));
       return Promise.reject(error);
     }
 

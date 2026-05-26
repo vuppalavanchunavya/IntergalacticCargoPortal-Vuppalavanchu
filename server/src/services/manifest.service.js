@@ -19,7 +19,7 @@ export function parseManifestLine(line) {
   const originalWeight = Number.parseInt(weightStr, 10);
   const date = new Date(`${dateStr}T00:00:00.000Z`);
 
-  if (Number.isNaN(originalWeight) || Number.isNaN(date.getTime())) {
+  if (Number.isNaN(originalWeight) || originalWeight < 0 || Number.isNaN(date.getTime())) {
     return { error: 'malformed' };
   }
 
@@ -45,7 +45,7 @@ export function calculateProcessedWeight(originalWeight, destination) {
 
 export async function processManifestContent(content) {
   const lines = content.split(/\r?\n/);
-  const details = [];
+  const reasons = [];
   let inserted = 0;
   let skipped = 0;
 
@@ -61,7 +61,7 @@ export async function processManifestContent(content) {
     if (parsed.error) {
       if (line.trim()) {
         skipped += 1;
-        details.push({ line: line.trim(), reason: 'malformed' });
+        reasons.push({ line: line.trim(), reason: 'malformed' });
       }
       continue;
     }
@@ -70,14 +70,14 @@ export async function processManifestContent(content) {
 
     if (seenInFile.has(cargoCode)) {
       skipped += 1;
-      details.push({ cargoCode, reason: 'duplicate' });
+      reasons.push({ cargoCode, reason: 'duplicate' });
       continue;
     }
     seenInFile.add(cargoCode);
 
     if (existingCodes.has(cargoCode)) {
       skipped += 1;
-      details.push({ cargoCode, reason: 'duplicate' });
+      reasons.push({ cargoCode, reason: 'duplicate' });
       continue;
     }
 
@@ -85,7 +85,7 @@ export async function processManifestContent(content) {
 
     if (isPrime(processedWeight)) {
       skipped += 1;
-      details.push({ cargoCode, reason: 'prime_weight' });
+      reasons.push({ cargoCode, reason: 'prime_weight' });
       continue;
     }
 
@@ -104,14 +104,14 @@ export async function processManifestContent(content) {
     } catch (error) {
       if (error.code === 'P2002') {
         skipped += 1;
-        details.push({ cargoCode, reason: 'duplicate' });
+        reasons.push({ cargoCode, reason: 'duplicate' });
       } else {
         throw error;
       }
     }
   }
 
-  return { inserted, skipped, details };
+  return { inserted, skipped, reasons };
 }
 
 export async function getAllCargo() {
